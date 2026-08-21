@@ -28,33 +28,85 @@ let AuthService = class AuthService {
         const tokens = await this.issueTokens(Number(user.id));
         return { user: this.returnUserFields(user), ...tokens };
     }
-    async getNewTokens(refreshToken) {
-        const result = await this.jwt.verifyAsync(refreshToken);
-        if (!result)
-            throw new common_1.UnauthorizedException('Invalid refresh token');
+    async getAllUsers() {
+        return this.prisma.users.findMany();
+    }
+    async updateMe(userId, dto) {
         const user = await this.prisma.users.findUnique({
             where: {
-                id: result.id,
-            }
+                id: userId,
+            },
         });
-        const tokens = await this.issueTokens(Number(user?.id));
-        return { user: this.returnUserFields(user), ...tokens };
+        if (!user) {
+            throw new common_1.NotFoundException('User not found');
+        }
+        if (dto.email && dto.email !== user.email) {
+            const emailExists = await this.prisma.users.findUnique({
+                where: {
+                    email: dto.email,
+                },
+            });
+            if (emailExists) {
+                throw new common_1.BadRequestException('User with this email already exists');
+            }
+        }
+        const updatedUser = await this.prisma.users.update({
+            where: {
+                id: userId,
+            },
+            data: {
+                ...(dto.username !== undefined && {
+                    username: dto.username,
+                }),
+                ...(dto.email !== undefined && {
+                    email: dto.email,
+                }),
+                ...(dto.phone !== undefined && {
+                    phone: dto.phone,
+                }),
+            },
+        });
+        return this.returnUserFields(updatedUser);
+    }
+    async getNewTokens(refreshToken) {
+        try {
+            const result = await this.jwt.verifyAsync(refreshToken);
+            if (!result?.id) {
+                throw new common_1.UnauthorizedException('Invalid refresh token');
+            }
+            const user = await this.prisma.users.findUnique({
+                where: {
+                    id: Number(result.id),
+                },
+            });
+            if (!user) {
+                throw new common_1.UnauthorizedException('User not found');
+            }
+            const tokens = await this.issueTokens(user.id);
+            return {
+                user: this.returnUserFields(user),
+                ...tokens,
+            };
+        }
+        catch {
+            throw new common_1.UnauthorizedException('Invalid refresh token');
+        }
     }
     async register(dto) {
         const oldUser = await this.prisma.users.findUnique({
             where: {
-                email: dto.email
-            }
+                email: dto.email,
+            },
         });
         if (oldUser)
-            throw new common_1.BadRequestException("User alreadt exists");
+            throw new common_1.BadRequestException('User alreadt exists');
         const user = await this.prisma.users.create({
             data: {
                 email: dto.email,
                 username: dto.username,
                 phone: dto.phone,
-                password: await (0, argon2_1.hash)(dto.password)
-            }
+                password: await (0, argon2_1.hash)(dto.password),
+            },
         });
         const tokens = await this.issueTokens(Number(user.id));
         return { user: this.returnUserFields(user), ...tokens };
@@ -62,7 +114,9 @@ let AuthService = class AuthService {
     async loginWithGoogle(profile) {
         const accounts = await this.prisma.$queryRaw(client_1.Prisma.sql `SELECT "userId" FROM "OAuthAccount" WHERE "provider" = 'google' AND "providerId" = ${profile.id} LIMIT 1`);
         let user = accounts[0]
-            ? await this.prisma.users.findUnique({ where: { id: accounts[0].userId } })
+            ? await this.prisma.users.findUnique({
+                where: { id: accounts[0].userId },
+            })
             : null;
         if (!user) {
             user = await this.prisma.users.findUnique({
@@ -83,13 +137,24 @@ let AuthService = class AuthService {
         const tokens = await this.issueTokens(Number(user?.id));
         return { user: this.returnUserFields(user), ...tokens };
     }
+    async getMeData(userId) {
+        const user = await this.prisma.users.findUnique({
+            where: {
+                id: userId,
+            },
+        });
+        if (!user) {
+            throw new common_1.NotFoundException('User not found');
+        }
+        return this.returnUserFields(user);
+    }
     async issueTokens(userId) {
         const data = { id: userId };
         const accessToken = this.jwt.sign(data, {
-            expiresIn: '1h'
+            expiresIn: '1h',
         });
         const refreshToken = this.jwt.sign(data, {
-            expiresIn: '7d'
+            expiresIn: '7d',
         });
         return { accessToken, refreshToken };
     }
@@ -98,14 +163,14 @@ let AuthService = class AuthService {
             id: user.id,
             email: user.email,
             username: user.username,
-            phone: user.phone
+            phone: user.phone,
         };
     }
     async validateUser(loginDto) {
         const user = await this.prisma.users.findUnique({
             where: {
-                email: loginDto.email
-            }
+                email: loginDto.email,
+            },
         });
         if (!user)
             throw new common_1.NotFoundException('User not found');
@@ -118,6 +183,7 @@ let AuthService = class AuthService {
 exports.AuthService = AuthService;
 exports.AuthService = AuthService = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [prisma_service_1.PrismaService, jwt_1.JwtService])
+    __metadata("design:paramtypes", [prisma_service_1.PrismaService,
+        jwt_1.JwtService])
 ], AuthService);
 //# sourceMappingURL=auth.service.js.map

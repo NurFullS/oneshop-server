@@ -10,13 +10,24 @@ import {
   Get,
   Query,
   UnauthorizedException,
+  UseGuards,
+  Patch,
 } from '@nestjs/common';
-import type { Response, Request } from 'express';
+import type { Response } from 'express';
+import type { Request } from 'express';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 
 import { AuthService } from './auth.service';
 import { AuthDto } from './dto/auth.dto';
 import { LoginDto } from './dto/login.dto';
+import { AuthGuard } from '@nestjs/passport';
+import { UpdateProfileDto } from './dto/update-profile.dto';
+
+interface AuthenticatedRequest extends Request {
+    user: {
+        id: number;
+    };
+}
 
 @Controller('auth')
 export class AuthController {
@@ -120,7 +131,9 @@ export class AuthController {
       name: profile.name,
     });
     this.setAuthCookies(res, result);
-    return { user: result.user };
+    return res.redirect(
+    `${process.env.CLIENT_URL}/`,
+  );
   }
 
   @UsePipes(new ValidationPipe())
@@ -137,6 +150,17 @@ export class AuthController {
     return {
       user: result.user,
     };
+  }
+
+  @Get("/all-users")
+  async getAllUsers() {
+    return this.authService.getAllUsers();
+  }
+
+  @UseGuards(AuthGuard("jwt"))
+  @Patch("/me")
+  async updateMe(@Req() req, @Body() dto: UpdateProfileDto,) {
+    return this.authService.updateMe(req.user.id, dto)
   }
 
   @UsePipes(new ValidationPipe())
@@ -208,5 +232,11 @@ export class AuthController {
     return {
       message: 'Logged out',
     };
+  }
+
+  @Get('me')
+  @UseGuards(AuthGuard('jwt'))
+  async getMe(@Req() req: AuthenticatedRequest) {
+    return this.authService.getMeData(req.user.id);
   }
 }

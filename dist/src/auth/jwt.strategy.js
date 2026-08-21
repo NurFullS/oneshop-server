@@ -20,15 +20,23 @@ let JwtStrategy = class JwtStrategy extends (0, passport_1.PassportStrategy)(pas
     prisma;
     constructor(configService, prisma) {
         super({
-            jwtFromRequest: passport_jwt_1.ExtractJwt.fromAuthHeaderAsBearerToken(),
-            ignoreExpiration: true,
-            secretOrKey: process.env.JWT_SECRET
+            jwtFromRequest: passport_jwt_1.ExtractJwt.fromExtractors([
+                (request) => {
+                    return request?.cookies?.access_token;
+                },
+            ]),
+            secretOrKey: process.env.JWT_SECRET,
+            ignoreExpiration: false,
         });
         this.configService = configService;
         this.prisma = prisma;
     }
     async validate({ id }) {
-        return this.prisma.users.findUnique({ where: { id: id } });
+        return this.prisma.users.findUnique({
+            where: {
+                id,
+            },
+        });
     }
 };
 exports.JwtStrategy = JwtStrategy;

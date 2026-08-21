@@ -15,21 +15,35 @@ const jwt_strategy_1 = require("./jwt.strategy");
 const config_1 = require("@nestjs/config");
 const jwt_1 = require("@nestjs/jwt");
 const jwt_config_1 = require("../config/jwt.config");
+const passport_1 = require("@nestjs/passport");
 let AuthModule = class AuthModule {
 };
 exports.AuthModule = AuthModule;
 exports.AuthModule = AuthModule = __decorate([
     (0, common_1.Module)({
-        controllers: [auth_controller_1.AuthController],
-        providers: [auth_service_1.AuthService, prisma_service_1.PrismaService, jwt_strategy_1.JwtStrategy],
+        controllers: [
+            auth_controller_1.AuthController
+        ],
+        providers: [
+            auth_service_1.AuthService,
+            prisma_service_1.PrismaService,
+            jwt_strategy_1.JwtStrategy,
+        ],
         imports: [
             config_1.ConfigModule,
+            passport_1.PassportModule.register({
+                defaultStrategy: 'jwt',
+            }),
             jwt_1.JwtModule.registerAsync({
                 imports: [config_1.ConfigModule],
                 inject: [config_1.ConfigService],
-                useFactory: jwt_config_1.getJwtConfig
-            })
-        ]
+                useFactory: jwt_config_1.getJwtConfig,
+            }),
+        ],
+        exports: [
+            jwt_strategy_1.JwtStrategy,
+            passport_1.PassportModule,
+        ],
     })
 ], AuthModule);
 //# sourceMappingURL=auth.module.js.map

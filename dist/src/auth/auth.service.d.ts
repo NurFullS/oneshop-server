@@ -2,6 +2,7 @@ import { AuthDto } from './dto/auth.dto';
 import { PrismaService } from '../prisma.service';
 import { JwtService } from '@nestjs/jwt';
 import { LoginDto } from './dto/login.dto';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 export declare class AuthService {
     private prisma;
     private jwt;
@@ -15,6 +16,20 @@ export declare class AuthService {
             username: string | null;
             phone: string | null;
         };
+    }>;
+    getAllUsers(): Promise<{
+        email: string;
+        username: string | null;
+        phone: string | null;
+        password: string;
+        id: number;
+        createdAt: Date;
+    }[]>;
+    updateMe(userId: number, dto: UpdateProfileDto): Promise<{
+        id: number;
+        email: string;
+        username: string | null;
+        phone: string | null;
     }>;
     getNewTokens(refreshToken: string): Promise<{
         accessToken: string;
@@ -49,6 +64,12 @@ export declare class AuthService {
             username: string | null;
             phone: string | null;
         };
+    }>;
+    getMeData(userId: number): Promise<{
+        id: number;
+        email: string;
+        username: string | null;
+        phone: string | null;
     }>;
     private issueTokens;
     private returnUserFields;

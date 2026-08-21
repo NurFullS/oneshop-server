@@ -7,21 +7,47 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum Category {
+  MEN
+  WOMEN
+  KIDS
+}
+
+enum ProductType {
+  T_SHIRT
+  SHIRT
+  HOODIE
+  SWEATER
+  JACKET
+  COAT
+  JEANS
+  TROUSERS
+  SHORTS
+  DRESS
+  SKIRT
+  SHOES
+  ACCESSORIES
+}
+
 model Users {
-  id            Int            @id @default(autoincrement())
-  email         String         @unique
-  password      String
-  username      String?
-  phone         String?
-  createdAt     DateTime       @default(now()) @map("created_at")
-  oauthAccounts OAuthAccount[]
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  username  String?
+  phone     String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  oauthAccounts  OAuthAccount[]
+  products       Product[]
+  favorites      Favorites[]
+  customerOrders Order[]        @relation("CustomerOrders")
+  sellerOrders   Order[]        @relation("SellerOrders")
 
   @@map("users")
 }
 
 model OAuthAccount {
-  id Int @id @default(autoincrement())
-
+  id         Int    @id @default(autoincrement())
   provider   String
   providerId String
 
@@ -31,4 +57,119 @@ model OAuthAccount {
   createdAt DateTime @default(now())
 
   @@unique([provider, providerId])
+}
+
+model Product {
+  id          Int         @id @default(autoincrement())
+  publicId    String      @unique @map("public_id")
+  title       String
+  description String?
+  imageUrl    String?
+  category    Category
+  productType ProductType
+  price       String
+  createdAt   DateTime    @default(now()) @map("created_at")
+
+  userId Int
+  user   Users @relation(fields: [userId], references: [id])
+
+  favorites Favorites[]
+  orderItem OrderItem[]
+}
+
+model Favorites {
+  id        Int @id @default(autoincrement())
+  userId    Int
+  productId Int
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user    Users   @relation(fields: [userId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
+
+  @@unique([userId, productId])
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAYMENT_DETAILS_SENT
+  PAYMENT_PROOF_SENT
+  PAYMENT_CONFIRMED
+  PAYMENT_REJECTED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+model Order {
+  id String @id @default(uuid())
+
+  status OrderStatus @default(PENDING_PAYMENT)
+
+  totalPrice Float
+
+  shippingAddress String?
+  phone           String?
+
+  customerId Int
+  sellerId   Int
+
+  customer Users @relation("CustomerOrders", fields: [customerId], references: [id])
+  seller   Users @relation("SellerOrders", fields: [sellerId], references: [id])
+
+  items OrderItem[]
+
+  paymentDetails PaymentDetails?
+  paymentProof   PaymentProof?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([customerId])
+  @@index([sellerId])
+  @@index([status])
+}
+
+model OrderItem {
+  id String @id @default(uuid())
+
+  quantity Int
+  price    Float
+
+  orderId   String
+  productId Int
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model PaymentDetails {
+  id String @id @default(uuid())
+
+  bankName      String?
+  cardNumber    String?
+  phoneNumber   String?
+  recipientName String?
+
+  comment String?
+
+  orderId String @unique
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model PaymentProof {
+  id String @id @default(uuid())
+
+  imageUrl String
+
+  orderId String @unique
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
 }
