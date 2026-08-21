@@ -15,6 +15,7 @@ export declare class JwtStrategy extends JwtStrategy_base {
         phone: string | null;
         password: string;
         id: number;
+        paymentQrUrl: string | null;
         createdAt: Date;
     } | null>;
 }

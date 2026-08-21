@@ -16,6 +16,8 @@ const config_1 = require("@nestjs/config");
 const jwt_1 = require("@nestjs/jwt");
 const jwt_config_1 = require("../config/jwt.config");
 const passport_1 = require("@nestjs/passport");
+const r2_module_1 = require("../r2/r2.module");
+const r2_service_1 = require("../r2/r2.service");
 let AuthModule = class AuthModule {
 };
 exports.AuthModule = AuthModule;
@@ -28,6 +30,7 @@ exports.AuthModule = AuthModule = __decorate([
             auth_service_1.AuthService,
             prisma_service_1.PrismaService,
             jwt_strategy_1.JwtStrategy,
+            r2_service_1.R2Service
         ],
         imports: [
             config_1.ConfigModule,
@@ -35,7 +38,7 @@ exports.AuthModule = AuthModule = __decorate([
                 defaultStrategy: 'jwt',
             }),
             jwt_1.JwtModule.registerAsync({
-                imports: [config_1.ConfigModule],
+                imports: [config_1.ConfigModule, r2_module_1.R2Module],
                 inject: [config_1.ConfigService],
                 useFactory: jwt_config_1.getJwtConfig,
             }),

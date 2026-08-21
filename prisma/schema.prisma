@@ -30,12 +30,13 @@ enum ProductType {
 }
 
 model Users {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
-  password  String
-  username  String?
-  phone     String?
-  createdAt DateTime @default(now()) @map("created_at")
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  password     String
+  username     String?
+  phone        String?
+  paymentQrUrl String?
+  createdAt    DateTime @default(now()) @map("created_at")
 
   oauthAccounts  OAuthAccount[]
   products       Product[]
@@ -110,6 +111,7 @@ model Order {
 
   shippingAddress String?
   phone           String?
+  paymentQrUrl    String?
 
   customerId Int
   sellerId   Int
@@ -150,7 +152,7 @@ model PaymentDetails {
   id String @id @default(uuid())
 
   bankName      String?
-  cardNumber    String?
+  qrCodeUrl     String?
   phoneNumber   String?
   recipientName String?
 

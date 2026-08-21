@@ -18,11 +18,6 @@ export class OrdersService {
     private readonly prisma: PrismaService,
   ) {}
 
-  // ============================================
-  // CLIENT
-  // Создание заказа
-  // ============================================
-
   async createOrder(
     customerId: number,
     dto: CreateOrderDto,
@@ -51,21 +46,6 @@ export class OrdersService {
         'Один или несколько товаров не найдены',
       );
     }
-
-    /*
-     * Разделяем товары по продавцам.
-     *
-     * Например:
-     *
-     * Product A -> Seller 1
-     * Product B -> Seller 1
-     * Product C -> Seller 2
-     *
-     * Получим:
-     *
-     * Seller 1 -> Order #1
-     * Seller 2 -> Order #2
-     */
 
     const productsById = new Map(
       products.map((product) => [
@@ -174,11 +154,6 @@ export class OrdersService {
     return orders;
   }
 
-  // ============================================
-  // CLIENT
-  // Мои заказы
-  // ============================================
-
   async getCustomerOrders(
     customerId: number,
   ) {
@@ -206,11 +181,6 @@ export class OrdersService {
     });
   }
 
-  // ============================================
-  // SELLER
-  // Заказы продавца
-  // ============================================
-
   async getSellerOrders(
     sellerId: number,
   ) {
@@ -237,11 +207,6 @@ export class OrdersService {
       },
     });
   }
-
-  // ============================================
-  // CLIENT / SELLER
-  // Получить конкретный заказ
-  // ============================================
 
   async getOrderById(
     orderId: string,
@@ -286,11 +251,6 @@ export class OrdersService {
     return order;
   }
 
-  // ============================================
-  // SELLER
-  // Отправить реквизиты
-  // ============================================
-
   async sendPaymentDetails(
     orderId: string,
     sellerId: number,
@@ -317,10 +277,34 @@ export class OrdersService {
 
     if (
       order.status !==
-        OrderStatus.PENDING_PAYMENT
+      OrderStatus.PENDING_PAYMENT
     ) {
       throw new BadRequestException(
         'Нельзя отправить реквизиты на этом этапе',
+      );
+    }
+
+    const seller =
+      await this.prisma.users.findUnique({
+        where: {
+          id: sellerId,
+        },
+
+        select: {
+          id: true,
+          paymentQrUrl: true,
+        },
+      });
+
+    if (!seller) {
+      throw new NotFoundException(
+        'Продавец не найден',
+      );
+    }
+
+    if (!seller.paymentQrUrl) {
+      throw new BadRequestException(
+        'Продавец ещё не добавил QR-код для оплаты',
       );
     }
 
@@ -338,8 +322,8 @@ export class OrdersService {
             bankName:
               dto.bankName,
 
-            cardNumber:
-              dto.cardNumber,
+            qrCodeUrl:
+              seller.paymentQrUrl,
 
             phoneNumber:
               dto.phoneNumber,
@@ -359,78 +343,79 @@ export class OrdersService {
     });
   }
 
-  // ============================================
-  // CLIENT
-  // Загрузить чек
-  // ============================================
-
   async uploadPaymentProof(
-  orderId: string,
-  userId: number,
-  imageUrl: string,
-) {
-  const order = await this.prisma.order.findUnique({
-    where: {
-      id: orderId,
-    },
-  });
+    orderId: string,
+    userId: number,
+    imageUrl: string,
+  ) {
+    const order =
+      await this.prisma.order.findUnique({
+        where: {
+          id: orderId,
+        },
+      });
 
-  if (!order) {
-    throw new NotFoundException('Заказ не найден');
-  }
+    if (!order) {
+      throw new NotFoundException(
+        'Заказ не найден',
+      );
+    }
 
-  if (order.customerId !== userId) {
-    throw new ForbiddenException(
-      'Вы не можете загрузить чек для этого заказа',
-    );
-  }
+    if (order.customerId !== userId) {
+      throw new ForbiddenException(
+        'Вы не можете загрузить чек для этого заказа',
+      );
+    }
 
-  if (order.status !== OrderStatus.PAYMENT_DETAILS_SENT) {
-    throw new BadRequestException(
-      'Сейчас нельзя загрузить чек',
-    );
-  }
+    if (
+      order.status !==
+      OrderStatus.PAYMENT_DETAILS_SENT
+    ) {
+      throw new BadRequestException(
+        'Сейчас нельзя загрузить чек',
+      );
+    }
 
-  const paymentProof =
     await this.prisma.paymentProof.upsert({
       where: {
         orderId,
       },
+
       create: {
         orderId,
         imageUrl,
       },
+
       update: {
         imageUrl,
       },
     });
 
-  return this.prisma.order.update({
-    where: {
-      id: orderId,
-    },
-    data: {
-      status: OrderStatus.PAYMENT_PROOF_SENT,
-    },
-    include: {
-      items: {
-        include: {
-          product: true,
-        },
+    return this.prisma.order.update({
+      where: {
+        id: orderId,
       },
-      paymentDetails: true,
-      paymentProof: true,
-    },
-  });
-}
 
-  // ============================================
-  // SELLER
-  // Подтвердить оплату
-  // ============================================
+      data: {
+        status:
+          OrderStatus.PAYMENT_PROOF_SENT,
+      },
+
+      include: {
+        items: {
+          include: {
+            product: true,
+          },
+        },
+
+        paymentDetails: true,
+        paymentProof: true,
+      },
+    });
+  }
 
   async confirmPayment(
-    orderId: number,
+    orderId: string,
     sellerId: number,
   ) {
     const order =
@@ -454,7 +439,7 @@ export class OrdersService {
 
     if (
       order.status !==
-        OrderStatus.PAYMENT_PROOF_SENT
+      OrderStatus.PAYMENT_PROOF_SENT
     ) {
       throw new BadRequestException(
         'Чек ещё не отправлен',
@@ -470,16 +455,16 @@ export class OrdersService {
         status:
           OrderStatus.PAYMENT_CONFIRMED,
       },
+
+      include: {
+        paymentDetails: true,
+        paymentProof: true,
+      },
     });
   }
 
-  // ============================================
-  // SELLER
-  // Отправить товар
-  // ============================================
-
   async shipOrder(
-    orderId: number,
+    orderId: string,
     sellerId: number,
   ) {
     const order =
@@ -503,7 +488,7 @@ export class OrdersService {
 
     if (
       order.status !==
-        OrderStatus.PAYMENT_CONFIRMED
+      OrderStatus.PAYMENT_CONFIRMED
     ) {
       throw new BadRequestException(
         'Сначала необходимо подтвердить оплату',
@@ -522,13 +507,8 @@ export class OrdersService {
     });
   }
 
-  // ============================================
-  // CLIENT
-  // Подтвердить получение
-  // ============================================
-
   async markAsDelivered(
-    orderId: number,
+    orderId: string,
     customerId: number,
   ) {
     const order =
@@ -552,7 +532,7 @@ export class OrdersService {
 
     if (
       order.status !==
-        OrderStatus.SHIPPED
+      OrderStatus.SHIPPED
     ) {
       throw new BadRequestException(
         'Заказ ещё не отправлен',
@@ -571,13 +551,8 @@ export class OrdersService {
     });
   }
 
-  // ============================================
-  // CLIENT / SELLER
-  // Отмена
-  // ============================================
-
   async cancelOrder(
-    orderId: number,
+    orderId: string,
     userId: number,
   ) {
     const order =

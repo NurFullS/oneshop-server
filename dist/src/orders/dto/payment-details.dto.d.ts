@@ -1,7 +1,7 @@
 export declare class PaymentDetailsDto {
     bankName?: string;
-    cardNumber?: string;
     phoneNumber?: string;
+    paymentQrUrl?: string;
     recipientName?: string;
     comment?: string;
 }

@@ -13,8 +13,8 @@ exports.PaymentDetailsDto = void 0;
 const class_validator_1 = require("class-validator");
 class PaymentDetailsDto {
     bankName;
-    cardNumber;
     phoneNumber;
+    paymentQrUrl;
     recipientName;
     comment;
 }
@@ -22,13 +22,9 @@ exports.PaymentDetailsDto = PaymentDetailsDto;
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(100),
     __metadata("design:type", String)
 ], PaymentDetailsDto.prototype, "bankName", void 0);
-__decorate([
-    (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsString)(),
-    __metadata("design:type", String)
-], PaymentDetailsDto.prototype, "cardNumber", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
@@ -38,10 +34,17 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
+], PaymentDetailsDto.prototype, "paymentQrUrl", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(150),
+    __metadata("design:type", String)
 ], PaymentDetailsDto.prototype, "recipientName", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(500),
     __metadata("design:type", String)
 ], PaymentDetailsDto.prototype, "comment", void 0);
 //# sourceMappingURL=payment-details.dto.js.map

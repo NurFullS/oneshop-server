@@ -6,298 +6,329 @@ export declare class OrdersService {
     constructor(prisma: PrismaService);
     createOrder(customerId: number, dto: CreateOrderDto): Promise<any[]>;
     getCustomerOrders(customerId: number): Promise<({
-        paymentDetails: {
-            id: string;
+        seller: {
+            id: number;
+            phone: string | null;
+            paymentQrUrl: string | null;
             createdAt: Date;
-            bankName: string | null;
-            cardNumber: string | null;
-            phoneNumber: string | null;
-            recipientName: string | null;
-            comment: string | null;
-            updatedAt: Date;
-            orderId: string;
-        } | null;
-        paymentProof: {
-            id: string;
-            createdAt: Date;
-            imageUrl: string;
-            orderId: string;
-        } | null;
+            email: string;
+            password: string;
+            username: string | null;
+        };
         items: ({
             product: {
                 id: number;
                 createdAt: Date;
+                price: string;
                 publicId: string;
                 title: string;
                 description: string | null;
                 imageUrl: string | null;
                 category: import("@prisma/client").$Enums.Category;
                 productType: import("@prisma/client").$Enums.ProductType;
-                price: string;
                 userId: number;
             };
         } & {
             id: string;
-            price: number;
-            productId: number;
             quantity: number;
+            price: number;
             orderId: string;
+            productId: number;
         })[];
-        seller: {
-            email: string;
-            username: string | null;
-            phone: string | null;
-            password: string;
-            id: number;
+        paymentDetails: {
+            id: string;
             createdAt: Date;
-        };
+            updatedAt: Date;
+            orderId: string;
+            bankName: string | null;
+            qrCodeUrl: string | null;
+            phoneNumber: string | null;
+            recipientName: string | null;
+            comment: string | null;
+        } | null;
+        paymentProof: {
+            id: string;
+            createdAt: Date;
+            orderId: string;
+            imageUrl: string;
+        } | null;
     } & {
-        phone: string | null;
         id: string;
-        createdAt: Date;
-        shippingAddress: string | null;
-        sellerId: number;
         status: import("@prisma/client").$Enums.OrderStatus;
         totalPrice: number;
-        updatedAt: Date;
+        shippingAddress: string | null;
+        phone: string | null;
+        paymentQrUrl: string | null;
         customerId: number;
+        sellerId: number;
+        createdAt: Date;
+        updatedAt: Date;
     })[]>;
     getSellerOrders(sellerId: number): Promise<({
-        paymentDetails: {
-            id: string;
+        customer: {
+            id: number;
+            phone: string | null;
+            paymentQrUrl: string | null;
             createdAt: Date;
-            bankName: string | null;
-            cardNumber: string | null;
-            phoneNumber: string | null;
-            recipientName: string | null;
-            comment: string | null;
-            updatedAt: Date;
-            orderId: string;
-        } | null;
-        paymentProof: {
-            id: string;
-            createdAt: Date;
-            imageUrl: string;
-            orderId: string;
-        } | null;
+            email: string;
+            password: string;
+            username: string | null;
+        };
         items: ({
             product: {
                 id: number;
                 createdAt: Date;
+                price: string;
                 publicId: string;
                 title: string;
                 description: string | null;
                 imageUrl: string | null;
                 category: import("@prisma/client").$Enums.Category;
                 productType: import("@prisma/client").$Enums.ProductType;
-                price: string;
                 userId: number;
             };
         } & {
             id: string;
-            price: number;
-            productId: number;
             quantity: number;
+            price: number;
             orderId: string;
+            productId: number;
         })[];
-        customer: {
-            email: string;
-            username: string | null;
-            phone: string | null;
-            password: string;
-            id: number;
+        paymentDetails: {
+            id: string;
             createdAt: Date;
-        };
+            updatedAt: Date;
+            orderId: string;
+            bankName: string | null;
+            qrCodeUrl: string | null;
+            phoneNumber: string | null;
+            recipientName: string | null;
+            comment: string | null;
+        } | null;
+        paymentProof: {
+            id: string;
+            createdAt: Date;
+            orderId: string;
+            imageUrl: string;
+        } | null;
     } & {
-        phone: string | null;
         id: string;
-        createdAt: Date;
-        shippingAddress: string | null;
-        sellerId: number;
         status: import("@prisma/client").$Enums.OrderStatus;
         totalPrice: number;
-        updatedAt: Date;
+        shippingAddress: string | null;
+        phone: string | null;
+        paymentQrUrl: string | null;
         customerId: number;
+        sellerId: number;
+        createdAt: Date;
+        updatedAt: Date;
     })[]>;
     getOrderById(orderId: string, userId: number): Promise<{
-        paymentDetails: {
-            id: string;
+        customer: {
+            id: number;
+            phone: string | null;
+            paymentQrUrl: string | null;
             createdAt: Date;
-            bankName: string | null;
-            cardNumber: string | null;
-            phoneNumber: string | null;
-            recipientName: string | null;
-            comment: string | null;
-            updatedAt: Date;
-            orderId: string;
-        } | null;
-        paymentProof: {
-            id: string;
+            email: string;
+            password: string;
+            username: string | null;
+        };
+        seller: {
+            id: number;
+            phone: string | null;
+            paymentQrUrl: string | null;
             createdAt: Date;
-            imageUrl: string;
-            orderId: string;
-        } | null;
+            email: string;
+            password: string;
+            username: string | null;
+        };
         items: ({
             product: {
                 id: number;
                 createdAt: Date;
+                price: string;
                 publicId: string;
                 title: string;
                 description: string | null;
                 imageUrl: string | null;
                 category: import("@prisma/client").$Enums.Category;
                 productType: import("@prisma/client").$Enums.ProductType;
-                price: string;
                 userId: number;
             };
         } & {
             id: string;
-            price: number;
-            productId: number;
             quantity: number;
+            price: number;
             orderId: string;
+            productId: number;
         })[];
-        customer: {
-            email: string;
-            username: string | null;
-            phone: string | null;
-            password: string;
-            id: number;
+        paymentDetails: {
+            id: string;
             createdAt: Date;
-        };
-        seller: {
-            email: string;
-            username: string | null;
-            phone: string | null;
-            password: string;
-            id: number;
+            updatedAt: Date;
+            orderId: string;
+            bankName: string | null;
+            qrCodeUrl: string | null;
+            phoneNumber: string | null;
+            recipientName: string | null;
+            comment: string | null;
+        } | null;
+        paymentProof: {
+            id: string;
             createdAt: Date;
-        };
+            orderId: string;
+            imageUrl: string;
+        } | null;
     } & {
-        phone: string | null;
         id: string;
-        createdAt: Date;
-        shippingAddress: string | null;
-        sellerId: number;
         status: import("@prisma/client").$Enums.OrderStatus;
         totalPrice: number;
-        updatedAt: Date;
+        shippingAddress: string | null;
+        phone: string | null;
+        paymentQrUrl: string | null;
         customerId: number;
+        sellerId: number;
+        createdAt: Date;
+        updatedAt: Date;
     }>;
     sendPaymentDetails(orderId: string, sellerId: number, dto: PaymentDetailsDto): Promise<{
         paymentDetails: {
             id: string;
             createdAt: Date;
+            updatedAt: Date;
+            orderId: string;
             bankName: string | null;
-            cardNumber: string | null;
+            qrCodeUrl: string | null;
             phoneNumber: string | null;
             recipientName: string | null;
             comment: string | null;
-            updatedAt: Date;
-            orderId: string;
         } | null;
     } & {
-        phone: string | null;
         id: string;
-        createdAt: Date;
-        shippingAddress: string | null;
-        sellerId: number;
         status: import("@prisma/client").$Enums.OrderStatus;
         totalPrice: number;
-        updatedAt: Date;
+        shippingAddress: string | null;
+        phone: string | null;
+        paymentQrUrl: string | null;
         customerId: number;
+        sellerId: number;
+        createdAt: Date;
+        updatedAt: Date;
     }>;
     uploadPaymentProof(orderId: string, userId: number, imageUrl: string): Promise<{
-        paymentDetails: {
-            id: string;
-            createdAt: Date;
-            bankName: string | null;
-            cardNumber: string | null;
-            phoneNumber: string | null;
-            recipientName: string | null;
-            comment: string | null;
-            updatedAt: Date;
-            orderId: string;
-        } | null;
-        paymentProof: {
-            id: string;
-            createdAt: Date;
-            imageUrl: string;
-            orderId: string;
-        } | null;
         items: ({
             product: {
                 id: number;
                 createdAt: Date;
+                price: string;
                 publicId: string;
                 title: string;
                 description: string | null;
                 imageUrl: string | null;
                 category: import("@prisma/client").$Enums.Category;
                 productType: import("@prisma/client").$Enums.ProductType;
-                price: string;
                 userId: number;
             };
         } & {
             id: string;
-            price: number;
-            productId: number;
             quantity: number;
+            price: number;
             orderId: string;
+            productId: number;
         })[];
+        paymentDetails: {
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            orderId: string;
+            bankName: string | null;
+            qrCodeUrl: string | null;
+            phoneNumber: string | null;
+            recipientName: string | null;
+            comment: string | null;
+        } | null;
+        paymentProof: {
+            id: string;
+            createdAt: Date;
+            orderId: string;
+            imageUrl: string;
+        } | null;
     } & {
-        phone: string | null;
         id: string;
-        createdAt: Date;
-        shippingAddress: string | null;
-        sellerId: number;
         status: import("@prisma/client").$Enums.OrderStatus;
         totalPrice: number;
-        updatedAt: Date;
+        shippingAddress: string | null;
+        phone: string | null;
+        paymentQrUrl: string | null;
         customerId: number;
+        sellerId: number;
+        createdAt: Date;
+        updatedAt: Date;
     }>;
-    confirmPayment(orderId: number, sellerId: number): Promise<{
-        phone: string | null;
+    confirmPayment(orderId: string, sellerId: number): Promise<{
+        paymentDetails: {
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            orderId: string;
+            bankName: string | null;
+            qrCodeUrl: string | null;
+            phoneNumber: string | null;
+            recipientName: string | null;
+            comment: string | null;
+        } | null;
+        paymentProof: {
+            id: string;
+            createdAt: Date;
+            orderId: string;
+            imageUrl: string;
+        } | null;
+    } & {
         id: string;
-        createdAt: Date;
-        shippingAddress: string | null;
-        sellerId: number;
         status: import("@prisma/client").$Enums.OrderStatus;
         totalPrice: number;
-        updatedAt: Date;
+        shippingAddress: string | null;
+        phone: string | null;
+        paymentQrUrl: string | null;
         customerId: number;
+        sellerId: number;
+        createdAt: Date;
+        updatedAt: Date;
     }>;
-    shipOrder(orderId: number, sellerId: number): Promise<{
-        phone: string | null;
+    shipOrder(orderId: string, sellerId: number): Promise<{
         id: string;
-        createdAt: Date;
-        shippingAddress: string | null;
-        sellerId: number;
         status: import("@prisma/client").$Enums.OrderStatus;
         totalPrice: number;
-        updatedAt: Date;
+        shippingAddress: string | null;
+        phone: string | null;
+        paymentQrUrl: string | null;
         customerId: number;
+        sellerId: number;
+        createdAt: Date;
+        updatedAt: Date;
     }>;
-    markAsDelivered(orderId: number, customerId: number): Promise<{
-        phone: string | null;
+    markAsDelivered(orderId: string, customerId: number): Promise<{
         id: string;
-        createdAt: Date;
-        shippingAddress: string | null;
-        sellerId: number;
         status: import("@prisma/client").$Enums.OrderStatus;
         totalPrice: number;
-        updatedAt: Date;
+        shippingAddress: string | null;
+        phone: string | null;
+        paymentQrUrl: string | null;
         customerId: number;
+        sellerId: number;
+        createdAt: Date;
+        updatedAt: Date;
     }>;
-    cancelOrder(orderId: number, userId: number): Promise<{
-        phone: string | null;
+    cancelOrder(orderId: string, userId: number): Promise<{
         id: string;
-        createdAt: Date;
-        shippingAddress: string | null;
-        sellerId: number;
         status: import("@prisma/client").$Enums.OrderStatus;
         totalPrice: number;
-        updatedAt: Date;
+        shippingAddress: string | null;
+        phone: string | null;
+        paymentQrUrl: string | null;
         customerId: number;
+        sellerId: number;
+        createdAt: Date;
+        updatedAt: Date;
     }>;
 }

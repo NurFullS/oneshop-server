@@ -20,10 +20,14 @@ const auth_dto_1 = require("./dto/auth.dto");
 const login_dto_1 = require("./dto/login.dto");
 const passport_1 = require("@nestjs/passport");
 const update_profile_dto_1 = require("./dto/update-profile.dto");
+const r2_service_1 = require("../r2/r2.service");
+const platform_express_1 = require("@nestjs/platform-express");
 let AuthController = class AuthController {
     authService;
-    constructor(authService) {
+    r2Service;
+    constructor(authService, r2Service) {
         this.authService = authService;
+        this.r2Service = r2Service;
     }
     googleLogin(res) {
         const clientId = process.env.GOOGLE_CLIENT_ID;
@@ -155,6 +159,20 @@ let AuthController = class AuthController {
     async getMe(req) {
         return this.authService.getMeData(req.user.id);
     }
+    async uploadPaymentQr(file, req) {
+        if (!req.user) {
+            throw new common_1.BadRequestException('Пользователь не авторизован');
+        }
+        if (!file) {
+            throw new common_1.BadRequestException('QR-код не загружен');
+        }
+        if (!file.mimetype.startsWith('image/')) {
+            throw new common_1.BadRequestException('QR-код должен быть изображением');
+        }
+        const user = req.user;
+        const qrCodeUrl = await this.r2Service.uploadImage(file);
+        return this.authService.updatePaymentQr(user.id, qrCodeUrl);
+    }
 };
 exports.AuthController = AuthController;
 __decorate([
@@ -234,8 +252,18 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
 ], AuthController.prototype, "getMe", null);
+__decorate([
+    (0, common_1.Post)('payment-qr'),
+    (0, common_1.UseGuards)((0, passport_1.AuthGuard)('jwt')),
+    (0, common_1.UseInterceptors)((0, platform_express_1.FileInterceptor)('file')),
+    __param(0, (0, common_1.UploadedFile)()),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:returntype", Promise)
+], AuthController.prototype, "uploadPaymentQr", null);
 exports.AuthController = AuthController = __decorate([
     (0, common_1.Controller)('auth'),
-    __metadata("design:paramtypes", [auth_service_1.AuthService])
+    __metadata("design:paramtypes", [auth_service_1.AuthService, r2_service_1.R2Service])
 ], AuthController);
 //# sourceMappingURL=auth.controller.js.map

@@ -175,6 +175,21 @@ let OrdersService = class OrdersService {
             client_1.OrderStatus.PENDING_PAYMENT) {
             throw new common_1.BadRequestException('Нельзя отправить реквизиты на этом этапе');
         }
+        const seller = await this.prisma.users.findUnique({
+            where: {
+                id: sellerId,
+            },
+            select: {
+                id: true,
+                paymentQrUrl: true,
+            },
+        });
+        if (!seller) {
+            throw new common_1.NotFoundException('Продавец не найден');
+        }
+        if (!seller.paymentQrUrl) {
+            throw new common_1.BadRequestException('Продавец ещё не добавил QR-код для оплаты');
+        }
         return this.prisma.order.update({
             where: {
                 id: orderId,
@@ -184,7 +199,7 @@ let OrdersService = class OrdersService {
                 paymentDetails: {
                     create: {
                         bankName: dto.bankName,
-                        cardNumber: dto.cardNumber,
+                        qrCodeUrl: seller.paymentQrUrl,
                         phoneNumber: dto.phoneNumber,
                         recipientName: dto.recipientName,
                         comment: dto.comment,
@@ -208,10 +223,11 @@ let OrdersService = class OrdersService {
         if (order.customerId !== userId) {
             throw new common_1.ForbiddenException('Вы не можете загрузить чек для этого заказа');
         }
-        if (order.status !== client_1.OrderStatus.PAYMENT_DETAILS_SENT) {
+        if (order.status !==
+            client_1.OrderStatus.PAYMENT_DETAILS_SENT) {
             throw new common_1.BadRequestException('Сейчас нельзя загрузить чек');
         }
-        const paymentProof = await this.prisma.paymentProof.upsert({
+        await this.prisma.paymentProof.upsert({
             where: {
                 orderId,
             },
@@ -263,6 +279,10 @@ let OrdersService = class OrdersService {
             },
             data: {
                 status: client_1.OrderStatus.PAYMENT_CONFIRMED,
+            },
+            include: {
+                paymentDetails: true,
+                paymentProof: true,
             },
         });
     }

@@ -16,6 +16,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import type { Request } from 'express';
 
 import { OrdersService } from './orders.service';
+
 import { CreateOrderDto } from './dto/create-order.dto';
 import { PaymentDetailsDto } from './dto/payment-details.dto';
 
@@ -29,11 +30,6 @@ export class OrdersController {
     private readonly ordersService: OrdersService,
     private readonly r2Service: R2Service,
   ) {}
-
-  // ============================
-  // CLIENT
-  // Создать заказ
-  // ============================
 
   @Post()
   async createOrder(
@@ -56,11 +52,6 @@ export class OrdersController {
     );
   }
 
-  // ============================
-  // CLIENT
-  // Мои заказы
-  // ============================
-
   @Get('my')
   async getMyOrders(
     @Req() req: Request,
@@ -80,11 +71,6 @@ export class OrdersController {
     );
   }
 
-  // ============================
-  // SELLER
-  // Заказы продавца
-  // ============================
-
   @Get('seller')
   async getSellerOrders(
     @Req() req: Request,
@@ -103,11 +89,6 @@ export class OrdersController {
       user.id,
     );
   }
-
-  // ============================
-  // CLIENT / SELLER
-  // Получить заказ
-  // ============================
 
   @Get(':id')
   async getOrder(
@@ -129,11 +110,6 @@ export class OrdersController {
       user.id,
     );
   }
-
-  // ============================
-  // SELLER
-  // Отправить реквизиты
-  // ============================
 
   @Post(':id/payment-details')
   async sendPaymentDetails(
@@ -158,11 +134,6 @@ export class OrdersController {
     );
   }
 
-  // ============================
-  // CLIENT
-  // Загрузить чек
-  // ============================
-
   @Post(':id/payment-proof')
   @UseInterceptors(
     FileInterceptor('file'),
@@ -172,12 +143,6 @@ export class OrdersController {
     @UploadedFile() file: Express.Multer.File,
     @Req() req: Request,
   ) {
-    console.log('========== PAYMENT PROOF ==========');
-
-    console.log('ORDER ID:', orderId);
-    console.log('FILE:', file);
-    console.log('USER:', req.user);
-
     if (!req.user) {
       throw new BadRequestException(
         'Пользователь не авторизован',
@@ -200,13 +165,11 @@ export class OrdersController {
       id: number;
     };
 
-    // Загружаем чек в Cloudflare R2
     const imageUrl =
-      await this.r2Service.uploadImage(file);
+      await this.r2Service.uploadImage(
+        file,
+      );
 
-    console.log('R2 URL:', imageUrl);
-
-    // Сохраняем URL в заказ
     return this.ordersService.uploadPaymentProof(
       orderId,
       user.id,
@@ -214,14 +177,9 @@ export class OrdersController {
     );
   }
 
-  // ============================
-  // SELLER
-  // Подтвердить оплату
-  // ============================
-
   @Post(':id/confirm-payment')
   async confirmPayment(
-    @Param('id') orderId: any,
+    @Param('id') orderId: string,
     @Req() req: Request,
   ) {
     if (!req.user) {
@@ -240,14 +198,9 @@ export class OrdersController {
     );
   }
 
-  // ============================
-  // SELLER
-  // Отправить заказ
-  // ============================
-
   @Post(':id/ship')
   async shipOrder(
-    @Param('id') orderId: any,
+    @Param('id') orderId: string,
     @Req() req: Request,
   ) {
     if (!req.user) {
@@ -266,14 +219,9 @@ export class OrdersController {
     );
   }
 
-  // ============================
-  // CLIENT
-  // Подтвердить получение
-  // ============================
-
   @Post(':id/delivered')
   async markAsDelivered(
-    @Param('id') orderId: any,
+    @Param('id') orderId: string,
     @Req() req: Request,
   ) {
     if (!req.user) {
@@ -292,14 +240,9 @@ export class OrdersController {
     );
   }
 
-  // ============================
-  // CLIENT / SELLER
-  // Отмена
-  // ============================
-
   @Post(':id/cancel')
   async cancelOrder(
-    @Param('id') orderId: any,
+    @Param('id') orderId: string,
     @Req() req: Request,
   ) {
     if (!req.user) {

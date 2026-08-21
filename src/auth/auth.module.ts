@@ -7,6 +7,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { getJwtConfig } from '../config/jwt.config';
 import { PassportModule } from '@nestjs/passport';
+import { R2Module } from '../r2/r2.module';
+import { R2Service } from '../r2/r2.service';
 
 @Module({
   controllers: [
@@ -17,6 +19,7 @@ import { PassportModule } from '@nestjs/passport';
     AuthService,
     PrismaService,
     JwtStrategy,
+    R2Service
   ],
 
   imports: [
@@ -27,7 +30,7 @@ import { PassportModule } from '@nestjs/passport';
     }),
 
     JwtModule.registerAsync({
-      imports: [ConfigModule],
+      imports: [ConfigModule, R2Module],
       inject: [ConfigService],
       useFactory: getJwtConfig,
     }),

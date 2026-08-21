@@ -1,1 +1,1 @@
-export declare const CurrentUser: (...dataOrPipes: ("email" | "username" | "phone" | "password" | "id" | "createdAt" | import("@nestjs/common").PipeTransform<any, any> | import("@nestjs/common").Type<import("@nestjs/common").PipeTransform<any, any>>)[]) => ParameterDecorator;
+export declare const CurrentUser: (...dataOrPipes: ("email" | "username" | "phone" | "password" | "id" | "paymentQrUrl" | "createdAt" | import("@nestjs/common").PipeTransform<any, any> | import("@nestjs/common").Type<import("@nestjs/common").PipeTransform<any, any>>)[]) => ParameterDecorator;

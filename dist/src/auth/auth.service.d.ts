@@ -15,14 +15,16 @@ export declare class AuthService {
             email: string;
             username: string | null;
             phone: string | null;
+            paymentQrUrl: string | null;
         };
     }>;
     getAllUsers(): Promise<{
+        id: number;
         email: string;
+        password: string;
         username: string | null;
         phone: string | null;
-        password: string;
-        id: number;
+        paymentQrUrl: string | null;
         createdAt: Date;
     }[]>;
     updateMe(userId: number, dto: UpdateProfileDto): Promise<{
@@ -30,6 +32,7 @@ export declare class AuthService {
         email: string;
         username: string | null;
         phone: string | null;
+        paymentQrUrl: string | null;
     }>;
     getNewTokens(refreshToken: string): Promise<{
         accessToken: string;
@@ -39,6 +42,7 @@ export declare class AuthService {
             email: string;
             username: string | null;
             phone: string | null;
+            paymentQrUrl: string | null;
         };
     }>;
     register(dto: AuthDto): Promise<{
@@ -49,7 +53,15 @@ export declare class AuthService {
             email: string;
             username: string | null;
             phone: string | null;
+            paymentQrUrl: string | null;
         };
+    }>;
+    updatePaymentQr(userId: number, qrCodeUrl: string): Promise<{
+        id: number;
+        email: string;
+        username: string | null;
+        phone: string | null;
+        paymentQrUrl: string | null;
     }>;
     loginWithGoogle(profile: {
         id: string;
@@ -63,6 +75,7 @@ export declare class AuthService {
             email: string;
             username: string | null;
             phone: string | null;
+            paymentQrUrl: string | null;
         };
     }>;
     getMeData(userId: number): Promise<{
@@ -70,6 +83,7 @@ export declare class AuthService {
         email: string;
         username: string | null;
         phone: string | null;
+        paymentQrUrl: string | null;
     }>;
     private issueTokens;
     private returnUserFields;

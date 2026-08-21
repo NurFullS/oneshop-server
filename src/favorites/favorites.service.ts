@@ -43,7 +43,6 @@ export class FavoritesService {
     });
   }
 
-  // Удалить из избранного
   async removeFavorite(userId: number, productId: number) {
     const favorite = await this.prisma.favorites.findUnique({
       where: {
@@ -70,7 +69,6 @@ export class FavoritesService {
     });
   }
 
-  // Получить избранные товары пользователя
   async getFavorites(userId: number) {
     return this.prisma.favorites.findMany({
       where: {

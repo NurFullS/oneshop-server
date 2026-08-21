@@ -63,10 +63,6 @@ let OrdersController = class OrdersController {
         return this.ordersService.sendPaymentDetails(orderId, user.id, dto);
     }
     async uploadPaymentProof(orderId, file, req) {
-        console.log('========== PAYMENT PROOF ==========');
-        console.log('ORDER ID:', orderId);
-        console.log('FILE:', file);
-        console.log('USER:', req.user);
         if (!req.user) {
             throw new common_1.BadRequestException('Пользователь не авторизован');
         }
@@ -78,7 +74,6 @@ let OrdersController = class OrdersController {
         }
         const user = req.user;
         const imageUrl = await this.r2Service.uploadImage(file);
-        console.log('R2 URL:', imageUrl);
         return this.ordersService.uploadPaymentProof(orderId, user.id, imageUrl);
     }
     async confirmPayment(orderId, req) {
@@ -165,7 +160,7 @@ __decorate([
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Req)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", Promise)
 ], OrdersController.prototype, "confirmPayment", null);
 __decorate([
@@ -173,7 +168,7 @@ __decorate([
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Req)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", Promise)
 ], OrdersController.prototype, "shipOrder", null);
 __decorate([
@@ -181,7 +176,7 @@ __decorate([
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Req)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", Promise)
 ], OrdersController.prototype, "markAsDelivered", null);
 __decorate([
@@ -189,7 +184,7 @@ __decorate([
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Req)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", Promise)
 ], OrdersController.prototype, "cancelOrder", null);
 exports.OrdersController = OrdersController = __decorate([

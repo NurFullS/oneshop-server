@@ -111,6 +111,31 @@ let AuthService = class AuthService {
         const tokens = await this.issueTokens(Number(user.id));
         return { user: this.returnUserFields(user), ...tokens };
     }
+    async updatePaymentQr(userId, qrCodeUrl) {
+        const user = await this.prisma.users.findUnique({
+            where: {
+                id: userId,
+            },
+        });
+        if (!user) {
+            throw new common_1.NotFoundException('Пользователь не найден');
+        }
+        return this.prisma.users.update({
+            where: {
+                id: userId,
+            },
+            data: {
+                paymentQrUrl: qrCodeUrl,
+            },
+            select: {
+                id: true,
+                email: true,
+                username: true,
+                phone: true,
+                paymentQrUrl: true,
+            },
+        });
+    }
     async loginWithGoogle(profile) {
         const accounts = await this.prisma.$queryRaw(client_1.Prisma.sql `SELECT "userId" FROM "OAuthAccount" WHERE "provider" = 'google' AND "providerId" = ${profile.id} LIMIT 1`);
         let user = accounts[0]
@@ -164,6 +189,7 @@ let AuthService = class AuthService {
             email: user.email,
             username: user.username,
             phone: user.phone,
+            paymentQrUrl: user.paymentQrUrl,
         };
     }
     async validateUser(loginDto) {

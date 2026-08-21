@@ -4,6 +4,7 @@ import { AuthService } from './auth.service';
 import { AuthDto } from './dto/auth.dto';
 import { LoginDto } from './dto/login.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
+import { R2Service } from '../r2/r2.service';
 interface AuthenticatedRequest extends Request {
     user: {
         id: number;
@@ -11,7 +12,8 @@ interface AuthenticatedRequest extends Request {
 }
 export declare class AuthController {
     private readonly authService;
-    constructor(authService: AuthService);
+    private readonly r2Service;
+    constructor(authService: AuthService, r2Service: R2Service);
     googleLogin(res: Response): void;
     googleCallback(code: string, state: string, req: Request, res: Response): Promise<void>;
     login(loginDto: LoginDto, res: Response): Promise<{
@@ -20,14 +22,16 @@ export declare class AuthController {
             email: string;
             username: string | null;
             phone: string | null;
+            paymentQrUrl: string | null;
         };
     }>;
     getAllUsers(): Promise<{
+        id: number;
         email: string;
+        password: string;
         username: string | null;
         phone: string | null;
-        password: string;
-        id: number;
+        paymentQrUrl: string | null;
         createdAt: Date;
     }[]>;
     updateMe(req: any, dto: UpdateProfileDto): Promise<{
@@ -35,6 +39,7 @@ export declare class AuthController {
         email: string;
         username: string | null;
         phone: string | null;
+        paymentQrUrl: string | null;
     }>;
     refresh(req: Request, res: Response): Promise<{
         user: {
@@ -42,6 +47,7 @@ export declare class AuthController {
             email: string;
             username: string | null;
             phone: string | null;
+            paymentQrUrl: string | null;
         };
     }>;
     register(dto: AuthDto, res: Response): Promise<{
@@ -50,6 +56,7 @@ export declare class AuthController {
             email: string;
             username: string | null;
             phone: string | null;
+            paymentQrUrl: string | null;
         };
     }>;
     private setAuthCookies;
@@ -62,6 +69,14 @@ export declare class AuthController {
         email: string;
         username: string | null;
         phone: string | null;
+        paymentQrUrl: string | null;
+    }>;
+    uploadPaymentQr(file: Express.Multer.File, req: Request): Promise<{
+        id: number;
+        email: string;
+        username: string | null;
+        phone: string | null;
+        paymentQrUrl: string | null;
     }>;
 }
 export {};

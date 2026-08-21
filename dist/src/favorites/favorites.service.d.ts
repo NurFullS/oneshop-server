@@ -3,21 +3,22 @@ export declare class FavoritesService {
     private readonly prisma;
     constructor(prisma: PrismaService);
     addFavorite(userId: number, productId: number): Promise<{
-        id: number;
         createdAt: Date;
+        id: number;
         userId: number;
         productId: number;
     }>;
     removeFavorite(userId: number, productId: number): Promise<{
-        id: number;
         createdAt: Date;
+        id: number;
         userId: number;
         productId: number;
     }>;
     getFavorites(userId: number): Promise<({
         product: {
-            id: number;
             createdAt: Date;
+            id: number;
+            userId: number;
             publicId: string;
             title: string;
             description: string | null;
@@ -25,11 +26,10 @@ export declare class FavoritesService {
             category: import("@prisma/client").$Enums.Category;
             productType: import("@prisma/client").$Enums.ProductType;
             price: string;
-            userId: number;
         };
     } & {
-        id: number;
         createdAt: Date;
+        id: number;
         userId: number;
         productId: number;
     })[]>;

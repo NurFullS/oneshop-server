@@ -129,6 +129,42 @@ export class AuthService {
     return { user: this.returnUserFields(user), ...tokens };
   }
 
+  async updatePaymentQr(
+    userId: number,
+    qrCodeUrl: string,
+  ) {
+    const user =
+      await this.prisma.users.findUnique({
+        where: {
+          id: userId,
+        },
+      });
+
+    if (!user) {
+      throw new NotFoundException(
+        'Пользователь не найден',
+      );
+    }
+
+    return this.prisma.users.update({
+      where: {
+        id: userId,
+      },
+
+      data: {
+        paymentQrUrl: qrCodeUrl,
+      },
+
+      select: {
+        id: true,
+        email: true,
+        username: true,
+        phone: true,
+        paymentQrUrl: true,
+      },
+    });
+  }
+
   async loginWithGoogle(profile: { id: string; email: string; name?: string }) {
     const accounts = await this.prisma.$queryRaw<{ userId: number }[]>(
       Prisma.sql`SELECT "userId" FROM "OAuthAccount" WHERE "provider" = 'google' AND "providerId" = ${profile.id} LIMIT 1`,
@@ -149,7 +185,6 @@ export class AuthService {
           data: {
             email: profile.email,
             username: profile.name,
-            // OAuth-only users cannot sign in with a password until one is set.
             password: await hash(randomBytes(32).toString('hex')),
             phone: null,
           },
@@ -198,6 +233,7 @@ export class AuthService {
       email: user.email,
       username: user.username,
       phone: user.phone,
+      paymentQrUrl: user.paymentQrUrl,
     };
   }
 

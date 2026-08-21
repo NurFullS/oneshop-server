@@ -12,6 +12,9 @@ import {
   UnauthorizedException,
   UseGuards,
   Patch,
+  BadRequestException,
+  UseInterceptors,
+  UploadedFile,
 } from '@nestjs/common';
 import type { Response } from 'express';
 import type { Request } from 'express';
@@ -22,6 +25,8 @@ import { AuthDto } from './dto/auth.dto';
 import { LoginDto } from './dto/login.dto';
 import { AuthGuard } from '@nestjs/passport';
 import { UpdateProfileDto } from './dto/update-profile.dto';
+import { R2Service } from '../r2/r2.service';
+import { FileInterceptor } from '@nestjs/platform-express';
 
 interface AuthenticatedRequest extends Request {
     user: {
@@ -31,7 +36,7 @@ interface AuthenticatedRequest extends Request {
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(private readonly authService: AuthService, private readonly r2Service: R2Service) {}
 
   @Get('google')
   googleLogin(@Res() res: Response) {
@@ -238,5 +243,47 @@ export class AuthController {
   @UseGuards(AuthGuard('jwt'))
   async getMe(@Req() req: AuthenticatedRequest) {
     return this.authService.getMeData(req.user.id);
+  }
+
+  @Post('payment-qr')
+  @UseGuards(AuthGuard('jwt'))
+  @UseInterceptors(
+    FileInterceptor('file'),
+  )
+  async uploadPaymentQr(
+    @UploadedFile() file: Express.Multer.File,
+    @Req() req: Request,
+  ) {
+    if (!req.user) {
+      throw new BadRequestException(
+        'Пользователь не авторизован',
+      );
+    }
+
+    if (!file) {
+      throw new BadRequestException(
+        'QR-код не загружен',
+      );
+    }
+
+    if (!file.mimetype.startsWith('image/')) {
+      throw new BadRequestException(
+        'QR-код должен быть изображением',
+      );
+    }
+
+    const user = req.user as {
+      id: number;
+    };
+
+    const qrCodeUrl =
+      await this.r2Service.uploadImage(
+        file,
+      );
+
+    return this.authService.updatePaymentQr(
+      user.id,
+      qrCodeUrl,
+    );
   }
 }
